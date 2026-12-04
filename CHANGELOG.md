@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.52.2 (UCP2-Legacy keyboard option)
+
+- Recorder starts with UCP2-Legacy's WASD and quicksave keys on. Its replay load
+  chains to Legacy's quickload map name; other patches there still turn it off.
+
 ## 0.52.1 (offline replay input)
 
 - During offline replay, local selection, group and troop-panel input no longer

@@ -34,16 +34,44 @@ local function ownerSites(sites)
   return bound
 end
 
+-- UCP2-Legacy 2.15.3 o_keys writes JMP rel32 and four NOPs at the map-name
+-- entry. Its trampoline returns its Quicksave name while its flag is set and
+-- otherwise runs the displaced entry and resumes at entry+9. Recorder's replay
+-- override chains to that trampoline; any other patch keeps the byte guard.
+local function rel32(bytes,i)
+  local value=bytes[i]+bytes[i+1]*256+bytes[i+2]*65536+bytes[i+3]*16777216
+  return value>=2147483648 and value-4294967296 or value
+end
+local function legacyMapName(sites)
+  local site=sites.mapName
+  local entry=core.readBytes(site.address,9)
+  if entry[1]~=0xE9 or entry[6]~=0x90 or entry[7]~=0x90 or entry[8]~=0x90 or entry[9]~=0x90 then
+    return sites
+  end
+  local trampoline=(site.address+5+rel32(entry,2))%4294967296
+  local body=core.readBytes(trampoline,31)
+  local shape={0x80,0x3D,false,false,false,false,0x00,0x74,0x08,0xB8,false,false,false,false,0xC2,0x04,0x00}
+  for _,b in ipairs(site.bytes) do shape[#shape+1]=b end
+  shape[#shape+1]=0xE9
+  for i,b in ipairs(shape) do if b and body[i]~=b then return sites end end
+  if (trampoline+31+rel32(body,28))%4294967296~=site.address+#site.bytes then return sites end
+  log(INFO,'Recorder chains the map-name entry to UCP2-Legacy quickload')
+  local bound={}
+  for key,value in pairs(sites) do bound[key]=value end
+  bound.mapName={address=site.address,bytes=site.bytes,chain=trampoline}
+  return bound
+end
+
 function M.verify()
   local sites = assert(allSites[native.profile.name])
   local adapter=require('code/automarket-replay')
-  sites=ownerSites(sites) or sites
+  sites=legacyMapName(ownerSites(sites) or sites)
   if adapter.version('protocol') then
     assert(core.readByte(sites.execute.address+8)==0xE9,
       'Protocol dispatch hook is unavailable after initialization')
   end
   for name, site in pairs(sites) do
-    if type(site)=='table' and #site.bytes>0 then
+    if type(site)=='table' and #site.bytes>0 and not site.chain then
       local actual=core.readBytes(site.address, #site.bytes)
       -- map-extensions wraps this callable entry to include extension save data.
       -- We call that entry, never bypass or overwrite its five-byte hook.

@@ -21,8 +21,13 @@ function M.build(site,enabled,replacement,isFile,origin)
   if isFile then emit(0xc3) else emit(0xc2,4,0) end
   local original=#out
   emit(0x9d)
-  for _,b in ipairs(site.bytes) do emit(b) end
-  local jump=jumps.jump(origin+#out,site.address+#site.bytes,5)
+  -- site.chain: a verified trampoline already at this entry; it runs the entry.
+  local resume=site.chain
+  if not resume then
+    for _,b in ipairs(site.bytes) do emit(b) end
+    resume=site.address+#site.bytes
+  end
+  local jump=jumps.jump(origin+#out,resume,5)
   for _,b in ipairs(jump) do emit(b) end
   for _,offset in ipairs(refs) do
     local value=original-offset-4

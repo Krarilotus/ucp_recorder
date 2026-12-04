@@ -51,7 +51,7 @@ and [menu controls](docs/replay-menus.md).
 See the [in-game previews](docs/replay-menus.md#in-game-previews) for native history,
 player portraits and playback information.
 
-Recorder is in the `3.0.7` extension store. Choose **UCP-Recorder 0.52.1** through
+Recorder is in the `3.0.7` extension store. Choose **UCP-Recorder 0.52.2** through
 the store; the store build
 uses the same release file selection and includes all nine UCP languages. Its
 signed ZIP may have a different archive fingerprint from a PR download. Keep the

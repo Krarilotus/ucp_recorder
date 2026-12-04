@@ -9,7 +9,7 @@ equivalence is still being verified.
 
 ## Download and install
 
-Install **UCP-Recorder 0.52.1** from the UCP3 `3.0.7` extension store together
+Install **UCP-Recorder 0.52.2** from the UCP3 `3.0.7` extension store together
 with its dependencies. Store publication signs the package through UCP's normal
 pipeline; the unsigned-PR instructions below are only for manual preview
 downloads. If using UCP2-Legacy, select **2.15.2** as described below. UI

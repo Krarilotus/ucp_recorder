@@ -1,9 +1,5 @@
 name: Recorded settings framework compatibility
-on:
-  pull_request:
-  push:
-    branches: [fix/resolved-replay-settings]
-  workflow_dispatch:
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:

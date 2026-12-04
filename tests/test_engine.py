@@ -401,6 +401,33 @@ bytes[engine.sites.save.address+5]=0
 assert(not pcall(Engine.verify))
 ''')
 
+    def test_map_name_accepts_only_legacy_quickload_trampoline(self):
+        self.check('''
+realNative.profile.name='SHC'
+for _,site in pairs(engine.sites) do
+ if type(site)=='table' then core.writeBytes(site.address,site.bytes) end
+end
+local site=engine.sites.mapName
+assert(not Engine.verify().mapName.chain)
+local function rel(at,to) local v=(to-at-4)%4294967296; local t={}
+ for i=1,4 do t[i]=v%256; v=math.floor(v/256) end; return t end
+local trampoline=0x5000000
+local body={0x80,0x3D,0,0,0x63,0,0,0x74,8,0xB8,0,0,0x64,0,0xC2,4,0}
+for _,b in ipairs(site.bytes) do body[#body+1]=b end
+body[#body+1]=0xE9
+for _,b in ipairs(rel(trampoline+27,site.address+9)) do body[#body+1]=b end
+core.writeBytes(trampoline,body)
+local entry={0xE9}; for _,b in ipairs(rel(site.address+1,trampoline)) do entry[#entry+1]=b end
+for _=1,4 do entry[#entry+1]=0x90 end
+core.writeBytes(site.address,entry)
+assert(Engine.verify().mapName.chain==trampoline)
+bytes[trampoline+8]=0x75; assert(not pcall(Engine.verify)); bytes[trampoline+8]=8
+core.writeBytes(trampoline+27,rel(trampoline+27,site.address+10)); assert(not pcall(Engine.verify))
+core.writeBytes(trampoline+27,rel(trampoline+27,site.address+9)); bytes[site.address+8]=0xCC
+local ok,reason=pcall(Engine.verify)
+assert(not ok and tostring(reason):find('Recorder session hook conflicts at mapName',1,true))
+''')
+
     def test_protocol_must_install_its_dispatch_before_recorder(self):
         self.check('''
 realNative.profile.name='SHC'
