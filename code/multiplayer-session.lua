@@ -27,7 +27,7 @@ function M.seal(capture)
     startTick=capture.startTick,lastTick=capture.lastObservedTick,snapshotOriginMonth=capture.snapshotOriginMonth,
     startResources=capture.initialResources,finalResources=capture.finalResources,
     finalRng=capture.finalRng,finalRngHash=capture.finalRngHash,rngHash=capture.rngHash,
-    snapshotHash=capture.world and capture.world.hash,commandCount=0}
+    snapshotHash=capture.world and capture.world.hash,unsaved=capture.world and capture.world.unsaved,commandCount=0}
   local opened={}
   local ok,reason=xpcall(function()
     assert(capture.status=='closed' or capture.status=='snapshot','Multiplayer capture was interrupted')

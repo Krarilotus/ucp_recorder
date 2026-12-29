@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.52.3 (exact seeking)
+
+- Restore points, starting saves and multiplayer starting worlds keep the entity
+  slot cursor and the separate-area totals, which the native save omits. Loading
+  writes them back, so seeking back continues like uninterrupted playback.
+  Existing recordings and points load as before.
+- If these values cannot be found in the game, Recorder logs an ERROR and
+  works as in 0.52.2.
+
 ## 0.52.2 (UCP2-Legacy keyboard option)
 
 - Recorder starts with UCP2-Legacy's WASD and quicksave keys on. Its replay load

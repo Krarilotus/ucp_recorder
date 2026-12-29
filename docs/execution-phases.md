@@ -82,6 +82,8 @@ on each call, even if the match clock did not advance. On expiry it resets to
 200; when marked dirty, it rebuilds connectivity regions and building linkage.
 The countdown is at `117CAD8` / `120F718`. These are observed native writes,
 not suggested restore values. Crusader saves the countdown in section 1023.
+It does not save the dirty flag or the region totals; Recorder keeps them, with the
+entity slot cursor, in `code/unsaved-state.lua`.
 UCP2 Legacy's `o_increase_path_update_tick_rate` changes the reset immediate from
 200 to 50. The entry guard preserves that option; the native check covers both
 intervals. Forced rebuild calls also exist during preparation and path planning,

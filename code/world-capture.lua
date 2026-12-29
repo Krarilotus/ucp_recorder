@@ -94,7 +94,8 @@ function M.capture(path,engine)
   store.write(path..'/world.json.tmp',encoded)
   require('code/platform').replace(path..'/world.json.tmp',path..'/world.json')
   return {status='complete',hash=sha.sha256(encoded),bytes=profile.total,
-    automarket=manifest.automarket~=nil,extensions=manifest.extensions~=nil,header=true}
+    automarket=manifest.automarket~=nil,extensions=manifest.extensions~=nil,header=true,
+    unsaved=require('code/unsaved-state').read()}
 end
 -- Freeze once on the simulation thread; compression only sees private memory.
 -- This is the same checked section/header/extension source used by MP capture.
@@ -108,6 +109,7 @@ function M.freeze(engine)
   local memory=core.allocate(bytes+1,true) -- a binary bridge may append a trailing NUL
   assert(memory and memory~=0,'Cannot allocate frozen world')
   local reader={entries=entries,header=header,manifest={header=descriptor},extensions=extensions,
+    unsaved=require('code/unsaved-state').read(),
     completeExtensionState=extensionInfo and extensionInfo.complete,precompressed=true,memory=memory}
   local ok,reason=pcall(function()
     local inputs,offset={},0

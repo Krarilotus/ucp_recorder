@@ -78,6 +78,7 @@ local function enable(self,config,stage,install)
     local matchResults=require('code/match-results').new(recorder,resultSite)
     engine:install(recorder)
     require('code/replay-selection').install(engine)
+    require('code/unsaved-state').bind()
     if engine.trace then
       require('code/network-observer').install(engine.trace)
       require('code/world-hash-observer').install(engine.trace)

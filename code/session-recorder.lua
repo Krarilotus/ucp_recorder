@@ -143,6 +143,7 @@ function Session:activateRecording()
   self.manifest.lastTick=self.manifest.startTick
   self.manifest.snapshotOriginMonth=self.engine:calendarMonth()
   self.manifest.startResources=self.engine:resourceState()
+  self.manifest.unsaved=require('code/unsaved-state').read()
   self.manifest.finalResources=self.manifest.startResources
   local r=self.engine:rngState()
   local seed=core.readInteger(self.engine.rng+4)
@@ -213,6 +214,7 @@ local function startPlayback(self,id,prepared,ready,cached)
   else self.engine:loadSnapshot(snapshotPath) end
   local bytes={}; for i=1,#rng do bytes[i]=rng:byte(i) end
   core.writeBytes(self.engine.rng,bytes)
+  require('code/unsaved-state').restore((cached and cached.point or manifest).unsaved)
   self:checkRngData(cached and cached.point.rngHash or manifest.rngHash,'starting save')
   assert(self.engine:tick()==(cached and cached.point.tick or manifest.startTick),'Loaded save has a different starting tick')
   assert(self.engine:player()==manifest.player,'Loaded save has a different player slot')
