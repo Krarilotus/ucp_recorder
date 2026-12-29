@@ -17,6 +17,7 @@ function M.start(engine,path,month,commands,bookmark,complete)
   local unchanged=engine:tick()==tick and engine:rngData()==random and engine:resourceData()==resources
   if not ok then assert(unchanged,'Snapshot capture changed simulation state'); return nil,tostring(reader) end
   if reader.completeExtensionState then point.sectionCapture=1 end
+  point.unsaved=reader.unsaved
   active=setmetatable({reader=reader,path=path,point=point,random=random,complete=complete,
     started=started,freezeMilliseconds=(platform.milliseconds()-started)%4294967296},{__index=Job})
   if not unchanged then active:cancel(); error('Snapshot capture changed simulation state') end

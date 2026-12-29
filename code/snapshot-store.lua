@@ -19,6 +19,7 @@ function M.validateState(point,manifest)
   validation.hash(point.rngHash,'snapshot RNG hash')
   validation.hash(point.stateHash,'snapshot state hash')
   assert(point.sectionCapture==nil or point.sectionCapture==1,'Unsupported restore point section capture')
+  if point.unsaved~=nil then require('code/unsaved-state').validate(point.unsaved) end
   return point
 end
 
